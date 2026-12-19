@@ -151,3 +151,61 @@ from courses c
 left join purchases p
     on c.course_id = p.course_id
 where p.course_id is null ;
+
+use elearning;
+
+## Subquery
+
+select
+    course_name, unit_price
+from courses
+where unit_price > (select avg (unit_price)
+    from courses
+);
+
+## CTE
+
+with learner_spending as (
+select
+  l.full_name, SUM(p.quantity * c.unit_price) as total_spending
+  from  learners l
+  inner join  purchases p
+  on l.learner_id = p.learner_id
+  inner join  courses c
+  on p.course_id = c.course_id
+  group by l.learner_id, l.full_name
+)
+select *
+from learner_spending
+order by total_spending desc;
+
+## CASE
+
+select
+course_name, unit_price,
+case
+ when unit_price >= 3000 then 'Expensive'
+ when unit_price >= 2000 then 'Moderate'
+ else 'Affordable'
+ end as price_category
+ from courses;
+
+## Views
+
+create view course_details as
+select
+ course_name, category, unit_price
+from courses;
+
+select* from course_details;
+
+## NULL Handling
+
+select *
+from learners
+where  country is null;
+
+select
+full_name,
+coalesce(country, 'Not Provided') as country
+from learners;
